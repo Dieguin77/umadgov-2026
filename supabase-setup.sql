@@ -241,10 +241,14 @@ AS $$
   RETURNING *;
 $$;
 
-REVOKE ALL ON FUNCTION public.create_pedido(TEXT, TEXT, TEXT, TEXT, TEXT, INTEGER, NUMERIC, TEXT, TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.create_pedido(TEXT, TEXT, TEXT, TEXT, TEXT, INTEGER, NUMERIC, TEXT, TEXT) TO anon, authenticated;
+-- Desde 12/2026 (vendas encerradas) a função não é pública; ver
+-- supabase/migrations/20261207120000_encerra_pedidos_publicos.sql. Para
+-- reabrir as vendas: GRANT EXECUTE ON FUNCTION ... TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.create_pedido(TEXT, TEXT, TEXT, TEXT, TEXT, INTEGER, NUMERIC, TEXT, TEXT) FROM PUBLIC, anon, authenticated;
 
--- Consulta pública (páginas /consulta e /enviar-comprovante): só o que o
+-- Consulta de pedido (usada pelas antigas páginas /consulta e
+-- /enviar-comprovante, removidas em 12/2026; sem acesso público, ver o
+-- REVOKE abaixo): só o que o
 -- cliente precisa para acompanhar o pedido. Sem telefone, congregação,
 -- comprovante, observações nem nome completo (só o primeiro nome).
 -- DROP + CREATE porque CREATE OR REPLACE não troca o tipo de retorno de
@@ -282,8 +286,9 @@ AS $$
   WHERE p."numeroPedido" = p_numero;
 $$;
 
-REVOKE ALL ON FUNCTION public.get_pedido_by_numero(TEXT) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.get_pedido_by_numero(TEXT) TO anon, authenticated;
+-- Desde 12/2026 a consulta pública saiu do site; ver a migração de 07/12/2026.
+-- Para reabrir: GRANT EXECUTE ON FUNCTION public.get_pedido_by_numero(TEXT) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.get_pedido_by_numero(TEXT) FROM PUBLIC, anon, authenticated;
 
 -- Envio de comprovante pelo site: DESLIGADO desde 20/09/2026 (o comprovante
 -- vai pelo WhatsApp; ReceiptUpload não é usado em nenhuma página). A função
@@ -354,23 +359,21 @@ GRANT EXECUTE ON FUNCTION public.mark_pedido_pago_infinitepay(TEXT, TEXT, NUMERI
 -- profiles: authenticated só LÊ o próprio perfil (policy profiles_select_own).
 -- Sem INSERT/UPDATE: o perfil é criado pelo trigger handle_new_user, e
 -- escrita pela API permitiria gravar role = 'admin'. anon nao precisa de
--- nenhum grant aqui: as operacoes publicas (criar pedido, consultar) passam
--- por funcoes SECURITY DEFINER que ignoram a RLS de pedidos inteiramente,
--- entao nunca chegam a avaliar o EXISTS contra profiles das policies
--- pedidos_select_admin/pedidos_update_admin.
+-- nenhum grant aqui: desde 12/2026 o site publico nao cria nem consulta
+-- pedidos, e quando criava (create_pedido, get_pedido_by_numero) era por
+-- funcoes SECURITY DEFINER que ignoram a RLS de pedidos inteiramente.
 REVOKE INSERT, UPDATE, DELETE ON public.profiles FROM anon, authenticated;
 GRANT SELECT ON public.profiles TO authenticated;
 
--- pedidos: anon nao tem NENHUM grant direto na tabela — criar pedido e
--- consultar passam inteiramente pelas funções SECURITY DEFINER acima
--- (create_pedido, get_pedido_by_numero), que ignoram RLS e nao dependem de
--- GRANT de tabela para o caller. authenticated (admin/moderador) tem acesso
--- total via policy.
+-- pedidos: anon nao tem NENHUM grant direto na tabela. authenticated
+-- (admin/moderador) tem acesso total via policy.
 REVOKE SELECT, INSERT, UPDATE ON public.pedidos FROM anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.pedidos TO authenticated;
 
--- sequência do numeroPedido
-GRANT USAGE ON SEQUENCE public.pedidos_numero_seq TO anon, authenticated;
+-- sequência do numeroPedido: só quem está logado. O anon não precisa, porque
+-- create_pedido é SECURITY DEFINER (roda como dono da função).
+REVOKE USAGE ON SEQUENCE public.pedidos_numero_seq FROM anon;
+GRANT USAGE ON SEQUENCE public.pedidos_numero_seq TO authenticated;
 
 
 -- ==========================

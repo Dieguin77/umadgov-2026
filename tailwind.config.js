@@ -33,10 +33,21 @@ export default {
           900: '#712509',
           950: '#451808',
         },
+        // Cores da chama do logo (site público desde 12/2026). O lavanda acima
+        // veio da camisa de 2026 e hoje só o painel admin usa.
+        chama: {
+          claro: '#F9A72B',
+          DEFAULT: '#F45F27',
+          brasa: '#D9381E',
+        },
       },
       fontFamily: {
         sans: ['Outfit', 'system-ui', 'sans-serif'],
         display: ['Outfit', 'system-ui', 'sans-serif'],
+        // Use com [font-stretch:62%] e font-black: conversa com o nome condensado do logo.
+        // Se a Archivo não carregar: "Archivo Reserva" (src/index.css), fonte do
+        // sistema reduzida para o "2027" caber na tela do celular.
+        condensed: ['Archivo', 'Archivo Reserva', 'Outfit', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
         'gradient-lavanda': 'linear-gradient(135deg, #585570 0%, #6A6781 50%, #847fa5 100%)',
