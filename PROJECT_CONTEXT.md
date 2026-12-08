@@ -4,6 +4,14 @@ Documento de referência técnica do projeto. Objetivo: qualquer pessoa (ou IA) 
 abrir este repositório pela primeira vez deve conseguir entender arquitetura,
 fluxos e regras de negócio sem precisar ler todo o código-fonte.
 
+> **Aviso (dezembro de 2026):** este documento descreve o site da época da
+> venda da camisa 2026. Desde então o site público virou uma vitrine (abertura
+> "2027" e galeria de fotos e vídeos de 2026); o fluxo de pedido, o PIX, o
+> comprovante e a criação de links de cartão foram retirados (estão no commit
+> `f4547aa`). Continua o painel `/admin`; o webhook da InfinitePay saiu em
+> 08/12/2026, sem pedido de cartão aguardando pagamento. O estado atual está no
+> `CLAUDE.md` e no `README.md`; as seções 4, 5, 9 e 12 abaixo são histórico.
+
 ---
 
 ## 1. Visão Geral

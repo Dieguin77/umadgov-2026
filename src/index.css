@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Reserva da font-condensed, caso a Archivo (Google Fonts) não carregue: uma
+   fonte comum do sistema, reduzida para ocupar a largura da Archivo a 62% e o
+   "2027" não sair cortado no celular. */
+@font-face {
+  font-family: "Archivo Reserva";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"),
+       local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold");
+  font-weight: 100 1000;
+  size-adjust: 72%;
+}
+
 @layer base {
   *, *::before, *::after {
     box-sizing: border-box;
@@ -38,6 +49,68 @@
     padding: 0;
     font-family: inherit;
     cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.chama.DEFAULT');
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* "2027" da abertura: contorno preto com a chama do logo subindo por dentro,
+   uma vez, ao abrir a página. Para em 72% de propósito: o ano está sendo
+   preparado ("carregando"). */
+@property --nivel {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+@keyframes carregar-chama {
+  from { --nivel: 0%; }
+  to { --nivel: 72%; }
+}
+
+@layer components {
+  .numeral-2027 {
+    position: relative;
+    display: inline-block;
+    line-height: 0.8;
+  }
+
+  .numeral-2027 > span {
+    position: relative;
+    display: block;
+  }
+
+  .numeral-2027 .numeral-contorno {
+    color: transparent;
+    -webkit-text-stroke: max(2px, 0.011em) theme('colors.black');
+  }
+
+  .numeral-2027 .numeral-chama {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    background-image: linear-gradient(to top, #D9381E 0%, #F45F27 45%, #F9A72B 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-mask-image: linear-gradient(to top, #000 calc(var(--nivel) - 7%), transparent calc(var(--nivel) + 7%));
+    mask-image: linear-gradient(to top, #000 calc(var(--nivel) - 7%), transparent calc(var(--nivel) + 7%));
+    animation: carregar-chama 2.8s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .numeral-2027 .numeral-chama {
+      animation: none;
+      --nivel: 72%;
+    }
   }
 }
 

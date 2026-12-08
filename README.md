@@ -7,7 +7,7 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Deploy](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&logoColor=white)
 
-Sistema web de encomenda da camisa oficial da UMADGOV 2026, com pagamento via PIX e painel administrativo para acompanhamento dos pedidos.
+Site da UMADGOV, em Governador Valadares/MG. Em 2026 foi o sistema de encomenda da camisa oficial (PIX, cartão e painel administrativo). Desde dezembro de 2026 mostra as fotos e os vídeos do ano e anuncia a UMADGOV 2027; o painel administrativo segue ativo para o histórico de pedidos.
 
 ## 🌐 Projeto Online
 
@@ -15,13 +15,12 @@ https://umadgov.com.br
 
 ## Funcionalidades
 
-- **Pedido do cliente** em fluxo guiado de 5 etapas: modelo da camisa (Masculino / Baby Look / Infantil), tamanho e quantidade, dados pessoais, forma de pagamento e resumo final
-- **Geração de QR Code PIX no navegador**: o payload EMV/BR Code (padrão Banco Central) é montado e validado (CRC16) inteiramente no front-end — sem depender de gateway de pagamento externo
-- **Upload opcional de comprovante** de pagamento, usado apenas como apoio à conferência manual da equipe
-- **Consulta pública do status do pedido** por número (`UMD-2026-XXXX`), sem necessidade de login
-- **Painel administrativo** autenticado (Supabase Auth), com controle de acesso por perfil (`admin` / `moderador`)
-- **Numeração de pedido automática e sequencial**, gerada por trigger no Postgres
+- **Abertura "2027"**: o nome UMADGOV e um 2027 em contorno, com a chama do logo subindo por dentro dos números (CSS puro, respeita quem prefere menos movimento)
+- **Galeria 2026**: postagens e reels do Instagram e vídeos do YouTube, cadastrados por link em `src/data/galeria2026.js`; o player do YouTube só carrega ao clicar
+- **Painel administrativo** autenticado (Supabase Auth), com controle de acesso por perfil (`admin` / `moderador`), para consultar e editar o histórico de pedidos de 2026
 - **Row Level Security (RLS)** protegendo todas as tabelas e o storage de comprovantes no banco
+
+O fluxo de venda da camisa (pedido em 5 etapas, QR Code PIX gerado no navegador, comprovante, cartão via InfinitePay e consulta pública) foi retirado em dezembro de 2026 e está preservado no histórico do Git (commit `f4547aa`).
 
 ## Tecnologias
 
@@ -33,20 +32,20 @@ https://umadgov.com.br
 
 ```
 Navegador (React SPA)
-  pages/        → uma página por rota (Home, Pedido, Pagamento, Consulta, Admin, Login)
+  pages/        → uma página por rota (Home, Admin, Login)
     ↓
-  components/   → ui/ (design system genérico) + home/, order/, admin/, layout/, auth/ (por domínio)
+  components/   → ui/ (design system genérico) + home/, admin/, layout/, auth/ (por domínio)
     ↓
-  hooks/ + context/ → useOrders, useUpload · AuthContext, OrderContext
+  hooks/ + context/ → useOrders · AuthContext
     ↓
   services/     → única camada que fala com o Supabase (orderService, uploadService)
     ↓
   Supabase (nuvem) → Postgres (tabela pedidos/profiles) · Auth (login admin) · Storage (comprovantes)
 ```
 
-- **Geração do PIX**: `src/utils/pixPayload.js` monta o payload EMV/BR Code do zero (sem gateway), usado tanto no QR Code visual (`qrcode.react`) quanto no "Copia e Cola" — a mesma string alimenta os dois, garantindo que nunca divirjam.
+- **Galeria por links**: `src/utils/mediaLinks.js` reconhece os links copiados do Instagram e do YouTube (com testes em `mediaLinks.test.js`) e ignora o resto.
 - **Modo mock**: se as credenciais do Supabase não estiverem configuradas, os serviços caem automaticamente para dados em memória — o site funciona localmente sem exigir acesso ao banco de produção (os dados não persistem entre recargas).
-- **Estado global**: apenas dois React Contexts (`AuthContext`, `OrderContext`) — sem Redux/Zustand.
+- **Estado global**: só o `AuthContext` (sessão do admin), sem Redux/Zustand.
 
 ## Instalação Local
 
@@ -82,10 +81,7 @@ npm run dev
 | `VITE_SUPABASE_STORAGE_BUCKET` | Não | Bucket de comprovantes | `comprovantes` |
 | `VITE_INSTAGRAM_USER` | Não | Usuário do Instagram exibido no rodapé | `umadgov` |
 | `VITE_SHIRT_PRICE` | Não | Preço unitário da camisa (R$) | `50` |
-| `INFINITEPAY_HANDLE` | Só para cartão | InfiniteTag da conta InfinitePay (sem `$`). Só nas funções `/api`, na Vercel | — |
-| `SUPABASE_SERVICE_ROLE_KEY` | Só para cartão | Chave **secreta** do Supabase, usada só pelas funções `/api` (checkout e webhook da InfinitePay). Só na Vercel; nunca com prefixo `VITE_` | — |
-
-> O número de contato do site (botão de WhatsApp, contato, rodapé e envio de comprovante) não é variável de ambiente: fica em `src/data/contact.js`.
+> O número de contato do site (botão de WhatsApp e rodapé) não é variável de ambiente: fica em `src/data/contact.js`. O site não tem mais funções no servidor (`/api`): o webhook da InfinitePay saiu em 08/12/2026, quando nenhum pedido de cartão estava aguardando pagamento, e com ele as variáveis `INFINITEPAY_HANDLE` e `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Estrutura do Banco de Dados
 
@@ -111,10 +107,9 @@ RLS ativado em `profiles`, `pedidos` e `storage.objects` — políticas completa
 
 ## Regras de Negócio
 
-- Pagamento exclusivo via PIX
-- Comprovante de pagamento é **opcional** — não bloqueia criação, consulta ou gerenciamento do pedido, serve apenas de apoio à conferência manual
-- Consulta de pedido é pública (sem login) — o painel administrativo é restrito a `admin`/`moderador`
-- Exclusão de pedidos/comprovantes só é permitida para usuários autenticados com perfil `admin`/`moderador`, garantido por RLS no banco
+- Vendas da camisa 2026 encerradas: o site não cria nem consulta pedidos, e a migração `supabase/migrations/20261207120000_encerra_pedidos_publicos.sql` tira o acesso público das funções de pedido no banco
+- O painel administrativo é restrito a `admin`/`moderador`
+- Leitura, edição e exclusão de pedidos e comprovantes só para usuários autenticados com perfil `admin`/`moderador`, garantido por RLS no banco
 
 ## Licença
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { validators, validateFile } from './validators'
+import { validators, validateFile } from '@/utils/validators'
 
 describe('validateFile', () => {
   const makeFile = (overrides = {}) => ({

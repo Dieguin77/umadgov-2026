@@ -23,7 +23,7 @@ export default function ScrollToTopButton() {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={scrollUp}
-          className="fixed bottom-24 right-6 z-40 w-11 h-11 bg-lavanda-600 hover:bg-lavanda-700 text-white rounded-full flex items-center justify-center shadow-lavanda transition-colors"
+          className="fixed bottom-24 right-6 z-40 w-11 h-11 bg-chama hover:bg-chama-claro text-black rounded-full flex items-center justify-center shadow-lg transition-colors"
           aria-label="Voltar ao topo"
         >
           <ChevronUp size={22} />
