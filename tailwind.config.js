@@ -34,7 +34,7 @@ export default {
           950: '#451808',
         },
         // Cores da chama do logo (site público desde 12/2026). O lavanda acima
-        // veio da camisa de 2026 e hoje só o painel admin usa.
+        // veio da camisa de 2026 e hoje nenhuma tela usa.
         chama: {
           claro: '#F9A72B',
           DEFAULT: '#F45F27',
